@@ -439,7 +439,7 @@ footer .disc{font-size:.72rem;line-height:1.55;color:#7e89a5;border-top:1px soli
   <div class="wrap">
     <div class="top">
       <div class="brand"><img src="images/cape-logo-184.png" alt="" width="44" height="44" loading="lazy"><span>Cape Shield<small>Roofing &amp; Siding</small></span></div>
-      <div class="links">© <span id="yr">2026</span> Cape Shield Roofing and Siding Inc. <a href="/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a><a href="/terms-of-service.html" target="_blank" rel="noopener">Terms</a></div>
+      <div class="links">© <span id="yr">2026</span> Cape Shield Roofing and Siding Inc. <a href="https://lp.capeshieldroofingandsiding.com/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a><a href="https://lp.capeshieldroofingandsiding.com/terms-of-service.html" target="_blank" rel="noopener">Terms</a></div>
     </div>
     <p class="disc">Fully licensed and insured in Massachusetts. Service area: Cape Cod, MA only. The 35-Year Warranty applies to qualifying CertainTeed roofing systems; other manufacturers carry different terms. Free gutter offer valid only with a full roof replacement, for a limited time and subject to availability. Financing options are offered directly through Cape Shield Roofing &amp; Siding; approval, payment terms and eligibility requirements vary by project and are subject to review. Testimonials reflect individual experiences. This site is not part of the Facebook website or Meta Platforms, Inc.</p>
   </div>
@@ -510,7 +510,7 @@ footer .disc{font-size:.72rem;line-height:1.55;color:#7e89a5;border-top:1px soli
       <input type="hidden" name="page_url">
       <button type="submit" class="btn btn-green">Get My Free Quote <svg><use href="#i-arrow"/></svg></button>
       <p class="secure"><svg><use href="#i-lock"/></svg>Your information is safe. No spam, ever.</p>
-      <p class="legal">By submitting, you agree to our <a href="/terms-of-service.html" target="_blank" rel="noopener">SMS Terms and Conditions</a> and <a href="/privacy-policy.html" target="_blank" rel="noopener">SMS Privacy Policy</a>. Consent is not a condition of purchase.</p>
+      <p class="legal">By submitting, you agree to our <a href="https://lp.capeshieldroofingandsiding.com/terms-of-service.html" target="_blank" rel="noopener">SMS Terms and Conditions</a> and <a href="https://lp.capeshieldroofingandsiding.com/privacy-policy.html" target="_blank" rel="noopener">SMS Privacy Policy</a>. Consent is not a condition of purchase.</p>
     </form>
     <div class="form-ok" role="status">
       <svg><use href="#i-check"/></svg>
@@ -523,8 +523,10 @@ footer .disc{font-size:.72rem;line-height:1.55;color:#7e89a5;border-top:1px soli
 <script>
 (function () {
   /* ===== CONFIG ===== */
-  // Same backend used by lp.capeshieldroofingandsiding.com (sends the lead to GoHighLevel).
-  var FORM_ENDPOINT = '/ghl.php';
+  // GoHighLevel Inbound Webhook URL (Automation > Workflow > Trigger "Inbound Webhook").
+  // The lead is sent straight to the client's GHL with the tag below.
+  var GHL_WEBHOOK_URL = 'PASTE_GHL_INBOUND_WEBHOOK_URL_HERE';
+  var GHL_TAG = 'lp-prime';
   // Page shown after a successful submission (good for Meta "Lead" conversion). Set to '' to stay on the page.
   var THANK_YOU_URL = 'thank-you.html';
 
@@ -585,7 +587,7 @@ footer .disc{font-size:.72rem;line-height:1.55;color:#7e89a5;border-top:1px soli
       var btn = form.querySelector('button[type=submit]'), html = btn.innerHTML;
       btn.disabled = true; btn.textContent = 'Sending…';
 
-      fetch(FORM_ENDPOINT, { method: 'POST', body: new FormData(form) })
+      sendLead(form)
         .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
         .then(function () {
           var service = el.service.value;
@@ -600,6 +602,37 @@ footer .disc{font-size:.72rem;line-height:1.55;color:#7e89a5;border-top:1px soli
           toast('Something went wrong. Please try again or call (774) 358-7421.');
           btn.disabled = false; btn.innerHTML = html;
         });
+    });
+  }
+
+  /* ===== Send lead to GHL Inbound Webhook (JSON) ===== */
+  function sendLead(form) {
+    var el = form.elements;
+    var full = el.name.value.trim().replace(/\s+/g, ' ');
+    var parts = full.split(' ');
+    var digits = el.phone.value.replace(/\D/g, '').slice(-10);
+    var data = {
+      first_name: parts[0],
+      last_name: parts.slice(1).join(' '),
+      full_name: full,
+      email: el.email.value.trim(),
+      phone: '+1' + digits,
+      service: el.service.options[el.service.selectedIndex].text,
+      service_code: el.service.value,
+      timeline: el.timeline.value,
+      consent_transactional_sms: el.consentTransactional.checked ? 'yes' : 'no',
+      consent_marketing_sms: el.consentMarketing.checked ? 'yes' : 'no',
+      tags: GHL_TAG,
+      source: el.lead_source.value,
+      form_location: el.form_location.value,
+      page_url: el.page_url.value,
+      submitted_at: new Date().toISOString()
+    };
+    KEYS.forEach(function (k) { data[k] = el[k].value; });
+    return fetch(GHL_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
     });
   }
 

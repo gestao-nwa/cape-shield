@@ -9,20 +9,26 @@ meta/
   images/          # optimized images (WebP, no EXIF data)
 ```
 
+## GoHighLevel integration (tag `lp-prime`)
+
+The form sends the lead straight to the client's GHL through an **Inbound Webhook** (JSON POST from the browser). It does not depend on `ghl.php`, so the page works on any host (GoDaddy included).
+
+1. In GHL: Automation → Workflows → Create Workflow → trigger **Inbound Webhook** → copy the URL.
+2. Paste the URL into `GHL_WEBHOOK_URL` at the top of the `<script>` in `meta/index.html`.
+3. In GHL, send a test lead from the LP so the trigger "learns" the fields, then add these actions:
+   - **Create/Update Contact**: First Name ← `first_name`, Last Name ← `last_name`, Email ← `email`, Phone ← `phone`.
+   - **Add Contact Tag**: `lp-prime`.
+   - (optional) Add Note / custom fields with `service`, `timeline`, UTMs.
+4. Publish the workflow.
+
+Fields sent: `first_name`, `last_name`, `full_name`, `email`, `phone` (E.164, +1…), `service`, `service_code`, `timeline`, `consent_transactional_sms`, `consent_marketing_sms`, `tags` ("lp-prime"), `source`, `form_location`, `page_url`, `submitted_at`, `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `fbclid`.
+
 ## How to publish
 
-Upload the `meta/` folder to the root of the client's LP **on the same domain**, so the page lives at
-`https://lp.capeshieldroofingandsiding.com/meta/`.
+Upload the contents of `meta/` to a folder on the hosting (e.g. `public_html/meta/` in the GoDaddy cPanel File Manager) and open `https://<domain>/meta/`.
 
-The form posts to `/ghl.php`, the same backend the current LP already uses to send leads to GoHighLevel. That is why the page has to stay on the same domain. To use a different endpoint, edit `FORM_ENDPOINT` at the top of the `<script>` in `index.html`.
-
-Example URL for an ad:
-`https://lp.capeshieldroofingandsiding.com/meta/?utm_source=meta-ads&utm_medium=conversao&utm_campaign=auto&utm_content=mid-funnel&utm_term=financing`
-
-## Form fields sent to `ghl.php`
-
-`name`, `phone`, `email`, `service`, `timeline`, `consentTransactional`, `consentMarketing` (the same names as the current LP), plus:
-`lead_source` ("Meta Ads LP"), `form_location` (hero/footer), `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `fbclid`, `page_url`.
+Example ad URL:
+`https://<domain>/meta/?utm_source=meta-ads&utm_medium=conversao&utm_campaign=auto&utm_content=mid-funnel&utm_term=financing`
 
 ## Tracking
 
