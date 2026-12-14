@@ -14,7 +14,7 @@ meta/
 The form sends the lead straight to the client's GHL through an **Inbound Webhook** (JSON POST from the browser). It does not depend on `ghl.php`, so the page works on any host (GoDaddy included).
 
 1. In GHL: Automation → Workflows → Create Workflow → trigger **Inbound Webhook** → copy the URL.
-2. Paste the URL into `GHL_WEBHOOK_URL` at the top of the `<script>` in `meta/index.html`.
+2. Paste the URL into `FORM_ENDPOINT` at the top of the `<script>` in `meta/index.html` (already set to the live workflow "Contact Created - LP Meta Ads (lp-prime)").
 3. In GHL, send a test lead from the LP so the trigger "learns" the fields, then add these actions:
    - **Create/Update Contact**: First Name ← `first_name`, Last Name ← `last_name`, Email ← `email`, Phone ← `phone`.
    - **Add Contact Tag**: `lp-prime`.
